@@ -1,0 +1,40 @@
+const { Pool } = require('pg');
+const config = require('./env');
+
+const pool = new Pool({
+  connectionString: config.databaseUrl,
+  ssl: config.dbSsl ? { rejectUnauthorized: false } : false,
+  max: 20,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 5000
+});
+
+pool.on('error', (err) => {
+  console.error('Unexpected PostgreSQL pool error:', err.message);
+});
+
+async function query(text, params = []) {
+  return pool.query(text, params);
+}
+
+async function withTransaction(callback) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await callback(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function checkConnection() {
+  const res = await pool.query('SELECT NOW() AS now');
+  return res.rows[0].now;
+}
+
+module.exports = { pool, query, withTransaction, checkConnection };
