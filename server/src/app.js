@@ -37,7 +37,7 @@ app.use('/api', hmsRoutes);
 // Serve compiled Flutter Web build in production when present
 const webBuildDir = path.resolve(__dirname, '../../client/build/web');
 if (fs.existsSync(webBuildDir)) {
-  app.use(express.static(webBuildDir));
+  app.use(express.static(webBuildDir, { maxAge: '1h' }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/')) return next();
     res.sendFile(path.join(webBuildDir, 'index.html'));
