@@ -19,13 +19,35 @@ class ApiClient {
     try {
       final res = await http
           .post(Uri.parse('$baseUrl$path'), headers: _headers, body: jsonEncode(body))
-          .timeout(const Duration(seconds: 3));
+          .timeout(const Duration(seconds: 8));
       if (res.statusCode >= 200 && res.statusCode < 300) {
         return jsonDecode(res.body) as Map<String, dynamic>;
       }
-    } catch (_) {
-      // Backend offline — caller falls back cleanly to local state
-    }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<Map<String, dynamic>?> put(String path, Map<String, dynamic> body) async {
+    try {
+      final res = await http
+          .put(Uri.parse('$baseUrl$path'), headers: _headers, body: jsonEncode(body))
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<Map<String, dynamic>?> patch(String path, Map<String, dynamic> body) async {
+    try {
+      final res = await http
+          .patch(Uri.parse('$baseUrl$path'), headers: _headers, body: jsonEncode(body))
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      }
+    } catch (_) {}
     return null;
   }
 
@@ -33,7 +55,7 @@ class ApiClient {
     try {
       final res = await http
           .get(Uri.parse('$baseUrl$path'), headers: _headers)
-          .timeout(const Duration(seconds: 3));
+          .timeout(const Duration(seconds: 8));
       if (res.statusCode >= 200 && res.statusCode < 300) {
         return jsonDecode(res.body);
       }

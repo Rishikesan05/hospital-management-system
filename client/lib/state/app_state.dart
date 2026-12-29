@@ -402,6 +402,7 @@ class AppState extends ChangeNotifier {
       _rememberedUsername = rememberMe ? userKey : null;
       _activeRoute = AppRoute.dashboard;
       _startInactivityWatch();
+      unawaited(_hydrateFromBackend());
       notifyListeners();
       return null;
     }
@@ -547,6 +548,55 @@ class AppState extends ChangeNotifier {
     _warningCountdownTimer?.cancel();
   }
 
+  /// Hydrates core records from the live PostgreSQL REST API after authenticated login.
+  Future<void> _hydrateFromBackend() async {
+    if (!_backendConnected || _session == null) return;
+    try {
+      if (_session!.canAccess('patients')) {
+        final pData = await api.get('/patients');
+        if (pData is List && pData.isNotEmpty) {
+          patients = pData.map((raw) {
+            final m = raw as Map<String, dynamic>;
+            return Patient(
+              id: (m['id'] as num?)?.toInt() ?? 0,
+              code: (m['patient_code'] ?? m['code'] ?? '').toString(),
+              fullName: (m['full_name'] ?? m['fullName'] ?? '').toString(),
+              nic: (m['nic'] ?? '').toString(),
+              ageYears: (m['age_years'] as num?)?.toInt() ?? 30,
+              gender: (m['gender'] ?? 'Other').toString(),
+              bloodGroup: (m['blood_group'] ?? 'O+').toString(),
+              phone: (m['phone'] ?? '').toString(),
+              status: (m['patient_type'] ?? m['status'] ?? 'OPD').toString(),
+              address: (m['address'] ?? '').toString(),
+              allergies: m['allergies']?.toString(),
+            );
+          }).toList();
+        }
+      }
+      if (_session!.canAccess('reports')) {
+        final rData = await api.get('/reports');
+        if (rData is Map && rData['auditLogs'] is List) {
+          final logs = (rData['auditLogs'] as List);
+          if (logs.isNotEmpty) {
+            auditLogs = logs.map((raw) {
+              final m = raw as Map<String, dynamic>;
+              return AuditLogEntry(
+                time: (m['created_at'] ?? '').toString().split('T').last.split('.').first,
+                user: (m['actor_name'] ?? m['user'] ?? 'System').toString(),
+                role: (m['actor_role'] ?? m['role'] ?? 'Staff').toString(),
+                action: (m['action'] ?? '').toString(),
+                recordRef: (m['record_ref'] ?? '').toString(),
+              );
+            }).toList();
+          }
+        }
+      }
+      notifyListeners();
+    } catch (_) {
+      // Keep seeded fallback smoothly if any endpoint payload differs
+    }
+  }
+
   void _addAudit(String action, String ref) {
     final now = DateTime.now();
     final hh = now.hour.toString().padLeft(2, '0');
@@ -595,6 +645,18 @@ class AppState extends ChangeNotifier {
       ),
     );
     _addAudit('Registered new patient', code);
+    if (_backendConnected) {
+      unawaited(api.post('/patients', {
+        'fullName': fullName,
+        'nic': nic,
+        'ageYears': ageYears,
+        'gender': gender,
+        'bloodGroup': bloodGroup,
+        'phone': phone,
+        'address': address,
+        'allergies': allergies,
+      }));
+    }
     notifyListeners();
   }
 
@@ -603,6 +665,18 @@ class AppState extends ChangeNotifier {
     if (idx != -1) {
       patients[idx] = updated;
       _addAudit('Updated patient record', updated.code);
+      if (_backendConnected) {
+        unawaited(api.put('/patients/${updated.id}', {
+          'fullName': updated.fullName,
+          'nic': updated.nic,
+          'ageYears': updated.ageYears,
+          'gender': updated.gender,
+          'bloodGroup': updated.bloodGroup,
+          'phone': updated.phone,
+          'address': updated.address,
+          'allergies': updated.allergies,
+        }));
+      }
       notifyListeners();
     }
   }
@@ -1046,6 +1120,9 @@ class AppState extends ChangeNotifier {
     final mm = now.minute.toString().padLeft(2, '0');
     lastBackupTimestamp = 'Today, $hh:$mm (Verified)';
     _addAudit('Triggered manual database backup', 'BK-MANUAL-$hh$mm');
+    if (_backendConnected) {
+      unawaited(api.post('/reports/backup', {'backupType': 'Manual'}));
+    }
     notifyListeners();
   }
 
