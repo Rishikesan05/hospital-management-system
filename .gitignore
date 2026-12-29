@@ -8,13 +8,13 @@ server/node_modules/
 server/.env
 client/.env
 
-# Flutter build & tooling
+# Flutter build & tooling (keep client/build/web for Render Node static serving)
 client/.dart_tool/
 client/.packages
-client/build/
+client/build/*
+!client/build/web/
 client/.flutter-plugins
 client/.flutter-plugins-dependencies
-client/pubspec.lock
 
 # Logs & OS artifacts
 *.log
