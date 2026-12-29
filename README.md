@@ -1,5 +1,14 @@
 # SLTCARE - Hospital Management System
 
+[![Live Demo](https://img.shields.io/badge/Live_App-sltcare.rishiware.com-0055A5?style=for-the-badge&logo=googlechrome&logoColor=white)](https://sltcare.rishiware.com)
+[![Flutter](https://img.shields.io/badge/Flutter_Web-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Express](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
+[![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://render.com)
+
 Enterprise Hospital Management System developed for the **Sri Lanka Telecom (SLT) Digital Platforms Development Section** software engineering internship assignment.
 
 ## Architecture
