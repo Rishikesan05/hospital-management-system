@@ -2,9 +2,9 @@ name: Keep Render & Supabase Alive
 
 on:
   schedule:
-    # Pings /api/health every 14 minutes to prevent Render free-tier sleep
+    # Pings /api/health every 5 minutes to prevent Render free-tier sleep (even with GH Actions jitter)
     # and Supabase 7-day inactivity pause (runs SELECT NOW() on PostgreSQL).
-    - cron: '*/14 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
